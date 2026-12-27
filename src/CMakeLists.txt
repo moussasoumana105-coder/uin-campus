@@ -4,6 +4,7 @@ add_library(uincampus_core
     calculs.cpp
     etudiant.cpp
     note.cpp
+    promotion.cpp
     regles.cpp
     saisie.cpp
     ue.cpp

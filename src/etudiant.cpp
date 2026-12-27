@@ -29,7 +29,7 @@ std::string Etudiant::nomComplet() const
     return identite_.prenom + " " + identite_.nom;
 }
 
-void Etudiant::enregistrerResultat(const UE& ue, Note note)
+void Etudiant::enregistrerResultat(UE ue, Note note)
 {
     for (ResultatUE& resultat : resultats_) {
         if (resultat.ue.code() == ue.code()) {
@@ -37,7 +37,27 @@ void Etudiant::enregistrerResultat(const UE& ue, Note note)
             return;
         }
     }
-    resultats_.push_back(ResultatUE{.ue = ue, .note = note});
+    resultats_.push_back(ResultatUE{.ue = std::move(ue), .note = note});
+}
+
+double Etudiant::moyenne() const
+{
+    if (resultats_.empty()) {
+        return 0.0;
+    }
+    double sommeNotes{0.0};
+    double sommeCoefs{0.0};
+    for (const ResultatUE& res : resultats_) {
+        const double coef = res.ue.coefficient();
+        sommeNotes += res.note.valeur() * coef;
+        sommeCoefs += coef;
+    }
+    return (sommeCoefs > 0.0) ? (sommeNotes / sommeCoefs) : 0.0;
+}
+
+Mention Etudiant::mention() const
+{
+    return mentionPour(moyenne());
 }
 
 } // namespace uin
