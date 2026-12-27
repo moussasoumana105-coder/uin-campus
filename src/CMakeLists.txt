@@ -4,6 +4,9 @@ add_library(uincampus_core
     calculs.cpp
     matricule.cpp
     etudiant.cpp
+    administratif.cpp
+    enseignant.cpp
+    personne.cpp
     note.cpp
     promotion.cpp
     regles.cpp
