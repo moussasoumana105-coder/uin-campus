@@ -1,116 +1,96 @@
-#include "uincampus/uincampus.hpp"
-
+#include "uincampus/etudiant.hpp"
+#include "uincampus/note.hpp"
+#include "uincampus/ue.hpp"
 #include <cstdlib>
-#include <iomanip>
+#include <exception>
 #include <iostream>
-#include <span>
-#include <sstream>
+#include <limits>
 #include <string>
-#include <string_view>
-#include <vector>
+#include <utility>
 
 namespace {
 
-enum class Suite { Continuer, Terminer, Erreur };
-
-void afficherAide()
+std::string lireTexte(const char* invite)
 {
-    std::cout << "Usage : uin-campus [--version] [--aide]\n"
-              << " --version    affiche la version et les informations de construction\n"
-              << " --aide       affiche cette aide\n";
+    std::cout << invite;
+    std::string ligne;
+    std::getline(std::cin >> std::ws, ligne);
+    return ligne;
 }
 
-[[nodiscard]] Suite traiterOptions(std::span<char*> arguments)
+int lireEntier(const char* invite, int minVal, int maxVal)
 {
-    if (arguments.size() <= 1) {
-        return Suite::Continuer;
-    }
-    for (const std::string_view option : arguments.subspan(1)) {
-        if (option == "--version") {
-            std::cout << uin::informationsConstruction() << '\n';
-            return Suite::Terminer;
+    int v = 0;
+    while (true) {
+        std::cout << invite;
+        if (std::cin >> v && v >= minVal && v <= maxVal) {
+            return v;
         }
-        if (option == "--aide") {
-            afficherAide();
-            return Suite::Terminer;
-        }
-        std::cerr << "Option inconnue : " << option << '\n';
-        afficherAide();
-        return Suite::Erreur;
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Valeur invalide.\n";
     }
-    return Suite::Continuer;
 }
 
-// Nombre de caractères UTF-8 (et non d'octets) d'un texte.
-std::size_t largeurAffichee(std::string_view texte)
+double lireNote(const char* invite)
 {
-    std::size_t n{0};
-    for (char c : texte) {
-        if ((static_cast<unsigned char>(c) & 0xC0U) != 0x80U) {
-            ++n;
+    double v = 0.0;
+    while (true) {
+        std::cout << invite;
+        if (std::cin >> v) {
+            return v;
         }
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Note invalide.\n";
     }
-    return n;
 }
 
-// Équivalent de std::format("{:<24}{:>20}") compatible avec les accents.
-void afficherLigne(std::string_view libelle, std::string_view valeur)
+uin::UE saisirUE(int numero)
 {
-    const std::size_t g = largeurAffichee(libelle);
-    const std::size_t d = largeurAffichee(valeur);
-    std::cout << libelle << std::string(g < 24 ? 24 - g : 0, ' ')
-              << std::string(d < 20 ? 20 - d : 0, ' ') << valeur << '\n';
+    std::cout << "\nUE " << numero << '\n';
+    std::string code = lireTexte("Code : ");
+    std::string intitule = lireTexte("Intitulé : ");
+    const int credits = lireEntier("Crédits (1 à 30) : ", 1, 30);
+    const int coefficient = lireEntier("Coefficient (1 à 10, 0 égal aux crédits) : ", 0, 10);
+    if (coefficient == 0) {
+        return uin::UE{std::move(code), std::move(intitule), credits};
+    }
+    return uin::UE{std::move(code), std::move(intitule), credits, static_cast<double>(coefficient)};
 }
 
-std::string deuxDecimales(double valeur)
+void afficherReleve(const uin::Etudiant& etudiant)
 {
-    std::ostringstream flux;
-    flux << std::fixed << std::setprecision(2) << valeur;
-    return flux.str();
+    std::cout << "\n--- Relevé : " << etudiant.nomComplet() << " (" << etudiant.matricule()
+              << ") ---\n";
+    for (const auto& res : etudiant.resultats()) {
+        std::cout << res.ue.code() << " : " << res.note.valeur() << " (coef "
+                  << res.ue.coefficient() << ")\n";
+    }
 }
 
 } // namespace
 
-int main(int argc, char* argv[])
+int main()
 {
-    switch (traiterOptions(std::span{argv, static_cast<std::size_t>(argc)})) {
-    case Suite::Terminer:
-        return EXIT_SUCCESS;
-    case Suite::Erreur:
+    try {
+        std::cout << "UIN-Campus — Relevé d'un étudiant\n\n";
+        uin::Identite identite{
+            .matricule = lireTexte("Matricule : "),
+            .nom = lireTexte("Nom : "),
+            .prenom = lireTexte("Prénom : "),
+        };
+        uin::Etudiant etudiant{std::move(identite)};
+        const int nbUE = lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
+        for (int i{1}; i <= nbUE; ++i) {
+            const uin::UE ue = saisirUE(i);
+            const double val = lireNote("Note : ");
+            etudiant.enregistrerResultat(ue, uin::Note{val});
+        }
+        afficherReleve(etudiant);
+    } catch (const std::exception& e) {
+        std::cerr << "Erreur : " << e.what() << '\n';
         return EXIT_FAILURE;
-    case Suite::Continuer:
-        break;
     }
-
-    std::cout << "UIN-Campus " << uin::version() << " — Relevé d'un étudiant\n\n";
-
-    const std::string nom = uin::lireTexte("Nom de l'étudiant : ");
-    const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
-
-    std::vector<double> notes;
-    std::vector<double> coefficients;
-    notes.reserve(static_cast<std::size_t>(nbUE));
-    coefficients.reserve(static_cast<std::size_t>(nbUE));
-
-    for (int i{1}; i <= nbUE; ++i) {
-        notes.push_back(uin::lireNote(" Note de l'UE " + std::to_string(i) + " : "));
-        coefficients.push_back(static_cast<double>(
-            uin::lireEntier(" Coefficient de l'UE " + std::to_string(i) + " : ", 1, 10)));
-    }
-
-    const double moyenneGenerale = uin::arrondir(uin::moyenne(notes, coefficients));
-    const auto [mini, maxi, moyenneSimple, ecartType] = uin::calculerStatistiques(notes);
-    const int validees = uin::compterValidees(notes);
-
-    std::cout << '\n' << std::string(44, '-') << '\n';
-    afficherLigne("Étudiant", nom);
-    afficherLigne("Moyenne pondérée", deuxDecimales(moyenneGenerale));
-    afficherLigne("Moyenne simple", deuxDecimales(moyenneSimple));
-    afficherLigne("Note min / max", deuxDecimales(mini) + " / " + deuxDecimales(maxi));
-    afficherLigne("Écart-type", deuxDecimales(ecartType));
-    afficherLigne("UE validées", std::to_string(validees) + " / " + std::to_string(nbUE));
-    afficherLigne("Mention", uin::libelle(uin::mentionPour(moyenneGenerale)));
-    std::cout << std::string(44, '-') << '\n';
-
     return EXIT_SUCCESS;
 }
