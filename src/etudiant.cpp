@@ -1,3 +1,5 @@
+#include <cassert>
+#include <algorithm>
 #include "uincampus/etudiant.hpp"
 #include <stdexcept>
 #include <string>
@@ -7,11 +9,11 @@ namespace uin {
 
 Etudiant::Etudiant(Identite identite) : identite_{std::move(identite)}
 {
-    if (identite_.matricule.empty()) {
+    if (identite_.matricule.texte().empty()) {
         throw std::invalid_argument("Étudiant : le matricule est obligatoire");
     }
     if (identite_.nom.empty() || identite_.prenom.empty()) {
-        throw std::invalid_argument("Étudiant " + identite_.matricule +
+        throw std::invalid_argument("Étudiant " + identite_.matricule.texte() +
                                     " : le nom et le prénom sont obligatoires");
     }
 }
@@ -58,6 +60,15 @@ double Etudiant::moyenne() const
 Mention Etudiant::mention() const
 {
     return mentionPour(moyenne());
+}
+
+} // namespace uin
+
+namespace uin {
+
+const ResultatUE& Etudiant::meilleurResultat() const {
+    assert(aDesResultats() && "Etudiant::meilleurResultat(): aucun resultat");
+    return *std::ranges::max_element(resultats_, {}, &ResultatUE::note);
 }
 
 } // namespace uin

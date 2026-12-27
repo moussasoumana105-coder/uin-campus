@@ -16,7 +16,7 @@ void Promotion::inscrire(Etudiant etudiant) {
     if (etudiants_.size() >= effectifMax) {
         throw std::length_error("Promotion : effectif maximal atteint");
     }
-    if (estInscrit(etudiant.matricule())) {
+    if (estInscrit(etudiant.matricule().texte())) {
         throw std::invalid_argument("Promotion : matricule deja inscrit");
     }
     etudiants_.push_back(std::move(etudiant));

@@ -27,3 +27,15 @@ Mention mentionPour(double moyenne);
 std::string_view libelle(Mention mention);
 
 } // namespace uin
+
+#if defined(__has_include)
+#  if __has_include(<format>)
+#    include <format>
+template <>
+struct std::formatter<uin::Mention> : std::formatter<std::string_view> {
+    auto format(uin::Mention mention, std::format_context& ctx) const {
+        return std::formatter<std::string_view>::format(uin::libelle(mention), ctx);
+    }
+};
+#  endif
+#endif

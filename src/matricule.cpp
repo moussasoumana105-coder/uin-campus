@@ -1,3 +1,4 @@
+#include <ostream>
 #include "uincampus/matricule.hpp"
 #include <iomanip>
 #include <sstream>
@@ -84,6 +85,14 @@ Matricule Matricule::Generateur::suivant()
     }
     ++dernierNumero_;
     return Matricule{formaterMatricule(prefixe, annee_, dernierNumero_)};
+}
+
+} // namespace uin
+
+namespace uin {
+
+std::ostream& operator<<(std::ostream& flux, const Matricule& m) {
+    return flux << m.texte_;
 }
 
 } // namespace uin

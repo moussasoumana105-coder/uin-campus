@@ -78,7 +78,7 @@ int main()
         for (int i{1}; i <= nbEtudiants; ++i) {
             std::cout << "\nÉtudiant " << i << '\n';
             uin::Identite identite{
-                .matricule = uin::lireTexte("Matricule : "),
+                .matricule = uin::Matricule{uin::lireTexte("Matricule : ")},
                 .nom = uin::lireTexte("Nom : "),
                 .prenom = uin::lireTexte("Prénom : "),
             };

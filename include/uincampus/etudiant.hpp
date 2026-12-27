@@ -1,5 +1,6 @@
 #pragma once
 #include "uincampus/note.hpp"
+#include "uincampus/matricule.hpp"
 #include "uincampus/regles.hpp"
 #include "uincampus/ue.hpp"
 #include <initializer_list>
@@ -9,7 +10,7 @@
 namespace uin {
 
 struct Identite {
-    std::string matricule;
+    Matricule matricule;
     std::string nom;
     std::string prenom;
 };
@@ -24,7 +25,7 @@ class Etudiant {
     explicit Etudiant(Identite identite);
     Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
 
-    [[nodiscard]] const std::string& matricule() const { return identite_.matricule; }
+    [[nodiscard]] const Matricule& matricule() const { return identite_.matricule; }
     [[nodiscard]] const std::string& nom() const { return identite_.nom; }
     [[nodiscard]] const std::string& prenom() const { return identite_.prenom; }
     [[nodiscard]] std::string nomComplet() const;
@@ -32,6 +33,7 @@ class Etudiant {
     void enregistrerResultat(UE ue, Note note);
     [[nodiscard]] const std::vector<ResultatUE>& resultats() const { return resultats_; }
     [[nodiscard]] bool aDesResultats() const { return !resultats_.empty(); }
+    [[nodiscard]] const ResultatUE& meilleurResultat() const;
 
     [[nodiscard]] double moyenne() const;
     [[nodiscard]] int creditsObtenus() const;
