@@ -1,3 +1,4 @@
+#include "uincampus/matricule.hpp"
 #pragma once
 
 // En-tête « parapluie » : donne accès à toute l'interface publique de UIN-Campus.
