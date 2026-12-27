@@ -52,9 +52,8 @@ void afficherClassement(const uin::Promotion& promotion)
     std::cout << "Classement — " << promotion.nom() << " (" << promotion.effectif()
               << " étudiant(s))\n";
     std::cout << "================================================================\n";
-    int rang{1};
-    for (const uin::Etudiant* e : promotion.classement()) {
-        std::cout << std::setw(3) << rang++ << ". " << std::left << std::setw(32) << e->nomComplet()
+    for (const auto& [rang, e] : promotion.classement()) {
+        std::cout << std::setw(3) << rang << ". " << std::left << std::setw(32) << e->nomComplet()
                   << std::right << std::setw(6) << std::fixed << std::setprecision(2)
                   << arrondir2(e->moyenne()) << ' ' << uin::libelle(e->mention()) << '\n';
     }

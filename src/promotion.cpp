@@ -1,72 +1,82 @@
 #include "uincampus/promotion.hpp"
+#include "uincampus/calculs.hpp"
 #include <algorithm>
 #include <stdexcept>
-#include <string>
-#include <type_traits>
 #include <utility>
 
 namespace uin {
 
-static_assert(std::is_nothrow_move_constructible_v<Note>);
-static_assert(std::is_nothrow_move_constructible_v<UE>);
-static_assert(std::is_nothrow_move_constructible_v<Etudiant>);
-static_assert(std::is_nothrow_move_assignable_v<Etudiant>);
-
-Promotion::Promotion(std::string nom) : nom_{std::move(nom)}
-{
+Promotion::Promotion(std::string nom) : nom_{std::move(nom)} {
     if (nom_.empty()) {
-        throw std::invalid_argument("Promotion : le nom est obligatoire");
+        throw std::invalid_argument("Promotion : le nom ne peut pas etre vide");
     }
 }
 
-void Promotion::inscrire(Etudiant etudiant)
-{
+void Promotion::inscrire(Etudiant etudiant) {
+    if (etudiants_.size() >= effectifMax) {
+        throw std::length_error("Promotion : effectif maximal atteint");
+    }
     if (estInscrit(etudiant.matricule())) {
-        throw std::invalid_argument("Le matricule " + std::string{etudiant.matricule()} +
-                                    " est déjà inscrit en " + nom_);
+        throw std::invalid_argument("Promotion : matricule deja inscrit");
     }
     etudiants_.push_back(std::move(etudiant));
 }
 
-bool Promotion::estInscrit(std::string_view matricule) const
-{
+bool Promotion::estInscrit(std::string_view matricule) const {
     return chercher(matricule) != nullptr;
 }
 
-const Etudiant* Promotion::chercher(std::string_view matricule) const
-{
-    for (const Etudiant& e : etudiants_) {
-        if (e.matricule() == matricule) {
-            return &e;
+const Etudiant* Promotion::chercher(std::string_view matricule) const {
+    for (const auto& etudiant : etudiants_) {
+        if (etudiant.matricule() == matricule) {
+            return &etudiant;
         }
     }
     return nullptr;
 }
 
-Etudiant Promotion::retirer(std::string_view matricule)
-{
-    for (auto it = etudiants_.begin(); it != etudiants_.end(); ++it) {
-        if (it->matricule() == matricule) {
-            Etudiant retire = std::move(*it);
-            etudiants_.erase(it);
-            return retire;
-        }
+Etudiant Promotion::retirer(std::string_view matricule) {
+    auto it = std::find_if(etudiants_.begin(), etudiants_.end(),
+        [matricule](const Etudiant& etudiant) {
+            return etudiant.matricule() == matricule;
+        });
+    if (it == etudiants_.end()) {
+        throw std::out_of_range("Promotion : matricule introuvable");
     }
-    throw std::out_of_range("Aucun étudiant de matricule " + std::string{matricule} + " en " +
-                            nom_);
+    Etudiant retire = std::move(*it);
+    etudiants_.erase(it);
+    return retire;
 }
 
-std::vector<const Etudiant*> Promotion::classement() const
-{
-    std::vector<const Etudiant*> resultat;
-    resultat.reserve(etudiants_.size());
-    for (const Etudiant& e : etudiants_) {
-        if (e.aDesResultats()) {
-            resultat.push_back(&e);
-        }
+std::vector<Promotion::LigneClassement> Promotion::classement() const {
+    std::vector<const Etudiant*> classes;
+    classes.reserve(etudiants_.size());
+    for (const auto& etudiant : etudiants_) {
+        classes.push_back(&etudiant);
     }
-    std::ranges::stable_sort(
-        resultat, [](const Etudiant* a, const Etudiant* b) { return a->moyenne() > b->moyenne(); });
+
+    std::stable_sort(classes.begin(), classes.end(),
+        [](const Etudiant* a, const Etudiant* b) {
+            return a->moyenne() > b->moyenne();
+        });
+
+    std::vector<LigneClassement> resultat;
+    resultat.reserve(classes.size());
+
+    int rang{0};
+    bool aPrecedent{false};
+    double moyennePrecedente{0.0};
+
+    for (std::size_t i{0}; i < classes.size(); ++i) {
+        const double moyenneCourante = arrondir(classes[i]->moyenne(), 2);
+        if (!aPrecedent || moyenneCourante != moyennePrecedente) {
+            rang = static_cast<int>(i) + 1;
+            moyennePrecedente = moyenneCourante;
+            aPrecedent = true;
+        }
+        resultat.push_back(LigneClassement{rang, classes[i]});
+    }
+
     return resultat;
 }
 
