@@ -2,6 +2,7 @@ configure_file(config.hpp.in ${CMAKE_CURRENT_BINARY_DIR}/generated/uincampus/con
 
 add_library(uincampus_core
     calculs.cpp
+    matricule.cpp
     etudiant.cpp
     note.cpp
     promotion.cpp
