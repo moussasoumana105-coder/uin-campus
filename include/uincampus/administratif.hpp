@@ -8,6 +8,8 @@ namespace uin {
 /// Invariants : ceux de Personne ; service et fonction non vides.
 class Administratif final : public Personne {
 public:
+    [[nodiscard]] std::string_view statut() const override { return "Personnel administratif"; }
+public:
     /// @throws std::invalid_argument si une donnee obligatoire est vide
     Administratif(EtatCivil etatCivil, std::string service, std::string fonction);
 

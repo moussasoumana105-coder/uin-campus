@@ -30,7 +30,8 @@ public:
     [[nodiscard]] const std::string& specialite() const { return specialite_; }
     /// Nom precede du titre (ex. "Dr Ibrahim Garba").
     /// Masque Personne::nomComplet().
-    [[nodiscard]] std::string nomComplet() const;
+    [[nodiscard]] std::string nomComplet() const override;
+    [[nodiscard]] std::string_view statut() const override { return "Enseignant"; }
 
     /// Ajoute une UE aux enseignements assures (sans effet si elle y est deja).
     /// @throws std::invalid_argument si le code est vide

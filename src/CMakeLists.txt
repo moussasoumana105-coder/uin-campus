@@ -8,6 +8,7 @@ add_library(uincampus_core
     enseignant.cpp
     personne.cpp
     note.cpp
+    evaluation.cpp
     promotion.cpp
     regles.cpp
     saisie.cpp

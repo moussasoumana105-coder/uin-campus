@@ -24,6 +24,8 @@ struct Identite {
 /// Etudiant de l'universite, derive de Personne.
 class Etudiant : public Personne {
 public:
+    [[nodiscard]] std::string_view statut() const override { return "Etudiant"; }
+public:
     /// @throws std::invalid_argument si le nom ou le prenom est vide
     explicit Etudiant(Identite identite);
     Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
