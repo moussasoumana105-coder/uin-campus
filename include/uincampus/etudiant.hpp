@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 #include "uincampus/matricule.hpp"
 #include "uincampus/note.hpp"
 #include "uincampus/personne.hpp"
@@ -11,7 +12,7 @@
 namespace uin {
 
 struct ResultatUE {
-    UE ue;
+    std::shared_ptr<const UE> ue;
     Note note;
 };
 
@@ -32,7 +33,7 @@ public:
 
     [[nodiscard]] const Matricule& matricule() const { return matricule_; }
 
-    void enregistrerResultat(UE ue, Note note);
+    void enregistrerResultat(std::shared_ptr<const UE> ue, Note note);
     [[nodiscard]] const std::vector<ResultatUE>& resultats() const { return resultats_; }
     [[nodiscard]] bool aDesResultats() const { return !resultats_.empty(); }
     [[nodiscard]] const ResultatUE& meilleurResultat() const;

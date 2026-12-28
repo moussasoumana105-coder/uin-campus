@@ -9,6 +9,7 @@ add_library(uincampus_core
     personne.cpp
     note.cpp
     evaluation.cpp
+    semestre.cpp
     promotion.cpp
     regles.cpp
     saisie.cpp

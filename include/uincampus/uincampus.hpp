@@ -8,6 +8,7 @@
 #include "uincampus/matricule.hpp"
 #include "uincampus/note.hpp"
 #include "uincampus/evaluation.hpp"
+#include "uincampus/semestre.hpp"
 #include "uincampus/promotion.hpp"
 #include "uincampus/regles.hpp"
 #include "uincampus/saisie.hpp"

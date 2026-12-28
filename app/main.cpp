@@ -32,7 +32,7 @@ uin::UE saisirUE(int numero) {
 }
 void afficherReleve(const uin::Etudiant& e, const uin::Enseignant& resp, const uin::Administratif& agent) {
     std::cout << "\nReleve de " << e.nomComplet() << " (" << e.matricule().texte() << ")\n";
-    for (const auto& r : e.resultats()) std::cout << "  - " << r.ue.code() << " : " << r.note.valeur() << "/20\n";
+    for (const auto& r : e.resultats()) std::cout << "  - " << r.ue->code() << " : " << r.note.valeur() << "/20\n";
     std::cout << "  Moyenne : " << std::fixed << std::setprecision(2) << e.moyenne() << '\n';
     std::cout << std::string(72, '-') << '\n';
     afficherSignataire("Visa du responsable :", resp);
@@ -60,10 +60,14 @@ int main() {
                          .nom = uin::lireTexte("Nom : "),
                          .prenom = uin::lireTexte("Prenom : ")};
         uin::Etudiant etu{std::move(id)};
-        for (const auto& ue : ues) etu.enregistrerResultat(ue, uin::Note{static_cast<double>(uin::lireEntier("Note " + ue.code() + " : ", 0, 20))});
+        for (const auto& ue : ues) {
+            auto uePartagee = std::make_shared<const uin::UE>(ue);
+            const double val = static_cast<double>(uin::lireEntier("Note " + ue.code() + " : ", 0, 20));
+            etu.enregistrerResultat(uePartagee, uin::Note{val});
         afficherReleve(etu, resp, agent);
         promo.inscrire(std::move(etu));
     }
     afficherClassement(promo, resp);
     return 0;
+}
 }

@@ -22,9 +22,10 @@ Etudiant::Etudiant(Identite identite, std::initializer_list<ResultatUE> resultat
     }
 }
 
-void Etudiant::enregistrerResultat(UE ue, Note note) {
+void Etudiant::enregistrerResultat(std::shared_ptr<const UE> ue, Note note) {
+    if (!ue) { throw std::invalid_argument("Etudiant::enregistrerResultat: UE absente"); }
     for (ResultatUE& resultat : resultats_) {
-        if (resultat.ue.code() == ue.code()) {
+        if (resultat.ue->code() == ue->code()) {
             resultat.note = note;
             return;
         }
@@ -48,7 +49,7 @@ double Etudiant::moyenne() const {
     double sommeNotes{0.0};
     double sommeCoefs{0.0};
     for (const ResultatUE& res : resultats_) {
-        const double coef = res.ue.coefficient();
+        const double coef = res.ue->coefficient();
         sommeNotes += res.note.valeur() * coef;
         sommeCoefs += coef;
     }
@@ -59,7 +60,7 @@ int Etudiant::creditsObtenus() const {
     int total{0};
     for (const ResultatUE& res : resultats_) {
         if (res.note.estValidante()) {
-            total += res.ue.credits();
+            total += res.ue->credits();
         }
     }
     return total;
@@ -68,7 +69,7 @@ int Etudiant::creditsObtenus() const {
 int Etudiant::creditsInscrits() const {
     int total{0};
     for (const ResultatUE& res : resultats_) {
-        total += res.ue.credits();
+        total += res.ue->credits();
     }
     return total;
 }
