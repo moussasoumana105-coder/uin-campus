@@ -9,14 +9,15 @@
 namespace uin {
 
 class Semestre {
-public:
+  public:
     explicit Semestre(std::string libelle);
     [[nodiscard]] const std::string& libelle() const { return libelle_; }
     std::shared_ptr<const UE> ajouterUE(UE ue);
     [[nodiscard]] std::shared_ptr<const UE> chercher(std::string_view code) const;
     [[nodiscard]] std::span<const std::shared_ptr<const UE>> ues() const { return ues_; }
     [[nodiscard]] int totalCredits() const;
-private:
+
+  private:
     std::string libelle_;
     std::vector<std::shared_ptr<const UE>> ues_;
 };

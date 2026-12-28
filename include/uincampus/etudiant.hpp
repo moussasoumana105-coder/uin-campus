@@ -1,11 +1,11 @@
 #pragma once
-#include <memory>
 #include "uincampus/matricule.hpp"
 #include "uincampus/note.hpp"
 #include "uincampus/personne.hpp"
 #include "uincampus/regles.hpp"
 #include "uincampus/ue.hpp"
 #include <initializer_list>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -24,9 +24,10 @@ struct Identite {
 
 /// Etudiant de l'universite, derive de Personne.
 class Etudiant : public Personne {
-public:
+  public:
     [[nodiscard]] std::string_view statut() const override { return "Etudiant"; }
-public:
+
+  public:
     /// @throws std::invalid_argument si le nom ou le prenom est vide
     explicit Etudiant(Identite identite);
     Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
@@ -43,7 +44,7 @@ public:
     [[nodiscard]] int creditsInscrits() const;
     [[nodiscard]] Mention mention() const;
 
-private:
+  private:
     Matricule matricule_;
     std::vector<ResultatUE> resultats_;
 };

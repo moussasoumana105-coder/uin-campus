@@ -6,13 +6,15 @@
 
 namespace uin {
 
-Promotion::Promotion(std::string nom) : nom_{std::move(nom)} {
+Promotion::Promotion(std::string nom) : nom_{std::move(nom)}
+{
     if (nom_.empty()) {
         throw std::invalid_argument("Promotion : le nom ne peut pas etre vide");
     }
 }
 
-void Promotion::inscrire(Etudiant etudiant) {
+void Promotion::inscrire(Etudiant etudiant)
+{
     if (etudiants_.size() >= effectifMax) {
         throw std::length_error("Promotion : effectif maximal atteint");
     }
@@ -22,11 +24,13 @@ void Promotion::inscrire(Etudiant etudiant) {
     etudiants_.push_back(std::move(etudiant));
 }
 
-bool Promotion::estInscrit(std::string_view matricule) const {
+bool Promotion::estInscrit(std::string_view matricule) const
+{
     return chercher(matricule) != nullptr;
 }
 
-const Etudiant* Promotion::chercher(std::string_view matricule) const {
+const Etudiant* Promotion::chercher(std::string_view matricule) const
+{
     for (const auto& etudiant : etudiants_) {
         if (etudiant.matricule() == matricule) {
             return &etudiant;
@@ -35,9 +39,10 @@ const Etudiant* Promotion::chercher(std::string_view matricule) const {
     return nullptr;
 }
 
-Etudiant Promotion::retirer(std::string_view matricule) {
-    auto it = std::find_if(etudiants_.begin(), etudiants_.end(),
-        [matricule](const Etudiant& etudiant) {
+Etudiant Promotion::retirer(std::string_view matricule)
+{
+    auto it =
+        std::find_if(etudiants_.begin(), etudiants_.end(), [matricule](const Etudiant& etudiant) {
             return etudiant.matricule() == matricule;
         });
     if (it == etudiants_.end()) {
@@ -48,17 +53,17 @@ Etudiant Promotion::retirer(std::string_view matricule) {
     return retire;
 }
 
-std::vector<Promotion::LigneClassement> Promotion::classement() const {
+std::vector<Promotion::LigneClassement> Promotion::classement() const
+{
     std::vector<const Etudiant*> classes;
     classes.reserve(etudiants_.size());
     for (const auto& etudiant : etudiants_) {
         classes.push_back(&etudiant);
     }
 
-    std::stable_sort(classes.begin(), classes.end(),
-        [](const Etudiant* a, const Etudiant* b) {
-            return a->moyenne() > b->moyenne();
-        });
+    std::stable_sort(classes.begin(), classes.end(), [](const Etudiant* a, const Etudiant* b) {
+        return a->moyenne() > b->moyenne();
+    });
 
     std::vector<LigneClassement> resultat;
     resultat.reserve(classes.size());

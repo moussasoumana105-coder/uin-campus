@@ -9,21 +9,26 @@ namespace uin {
 
 Etudiant::Etudiant(Identite identite)
     : Personne{EtatCivil{.nom = std::move(identite.nom), .prenom = std::move(identite.prenom)}},
-      matricule_{std::move(identite.matricule)} {
+      matricule_{std::move(identite.matricule)}
+{
     if (matricule_.texte().empty()) {
         throw std::invalid_argument("Le matricule est obligatoire");
     }
 }
 
 Etudiant::Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats)
-    : Etudiant(std::move(identite)) {
+    : Etudiant(std::move(identite))
+{
     for (const auto& [ue, note] : resultats) {
         enregistrerResultat(ue, note);
     }
 }
 
-void Etudiant::enregistrerResultat(std::shared_ptr<const UE> ue, Note note) {
-    if (!ue) { throw std::invalid_argument("Etudiant::enregistrerResultat: UE absente"); }
+void Etudiant::enregistrerResultat(std::shared_ptr<const UE> ue, Note note)
+{
+    if (!ue) {
+        throw std::invalid_argument("Etudiant::enregistrerResultat: UE absente");
+    }
     for (ResultatUE& resultat : resultats_) {
         if (resultat.ue->code() == ue->code()) {
             resultat.note = note;
@@ -33,16 +38,16 @@ void Etudiant::enregistrerResultat(std::shared_ptr<const UE> ue, Note note) {
     resultats_.push_back(ResultatUE{.ue = std::move(ue), .note = note});
 }
 
-const ResultatUE& Etudiant::meilleurResultat() const {
+const ResultatUE& Etudiant::meilleurResultat() const
+{
     assert(aDesResultats() && "Etudiant::meilleurResultat(): aucun resultat");
     return *std::max_element(
-        resultats_.begin(),
-        resultats_.end(),
-        [](const ResultatUE& a, const ResultatUE& b) { return a.note < b.note; }
-    );
+        resultats_.begin(), resultats_.end(),
+        [](const ResultatUE& a, const ResultatUE& b) { return a.note < b.note; });
 }
 
-double Etudiant::moyenne() const {
+double Etudiant::moyenne() const
+{
     if (resultats_.empty()) {
         return 0.0;
     }
@@ -56,7 +61,8 @@ double Etudiant::moyenne() const {
     return (sommeCoefs > 0.0) ? (sommeNotes / sommeCoefs) : 0.0;
 }
 
-int Etudiant::creditsObtenus() const {
+int Etudiant::creditsObtenus() const
+{
     int total{0};
     for (const ResultatUE& res : resultats_) {
         if (res.note.estValidante()) {
@@ -66,7 +72,8 @@ int Etudiant::creditsObtenus() const {
     return total;
 }
 
-int Etudiant::creditsInscrits() const {
+int Etudiant::creditsInscrits() const
+{
     int total{0};
     for (const ResultatUE& res : resultats_) {
         total += res.ue->credits();
@@ -74,7 +81,8 @@ int Etudiant::creditsInscrits() const {
     return total;
 }
 
-Mention Etudiant::mention() const {
+Mention Etudiant::mention() const
+{
     return mentionPour(moyenne());
 }
 
