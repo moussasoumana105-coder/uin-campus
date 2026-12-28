@@ -9,7 +9,17 @@
 
 namespace uin {
 
+enum class TypeEvaluation { ExamenSeul, ControleContinuEtExamen, MoyenneDesDevoirs };
+
+struct ParametresEvaluation {
+    TypeEvaluation type{TypeEvaluation::ExamenSeul};
+    double poidsControleContinu{0.4};
+    int nombreDevoirs{2};
+};
+
 class ModeEvaluation {
+public:
+    virtual ParametresEvaluation parametres() const = 0;
   public:
     virtual ~ModeEvaluation() = default;
     [[nodiscard]] Note noteFinale(std::span<const Note> epreuves) const;
@@ -31,6 +41,8 @@ class ModeEvaluation {
 };
 
 class ExamenSeul final : public ModeEvaluation {
+public:
+    [[nodiscard]] ParametresEvaluation parametres() const override;
   public:
     [[nodiscard]] std::size_t nombreEpreuves() const override { return 1; }
     [[nodiscard]] std::string description() const override { return "Examen final"; }
@@ -42,6 +54,8 @@ class ExamenSeul final : public ModeEvaluation {
 };
 
 class ControleContinuEtExamen final : public ModeEvaluation {
+public:
+    [[nodiscard]] ParametresEvaluation parametres() const override;
   public:
     explicit ControleContinuEtExamen(double poidsControleContinu = 0.4);
     [[nodiscard]] double poidsControleContinu() const { return poidsControleContinu_; }
@@ -57,6 +71,8 @@ class ControleContinuEtExamen final : public ModeEvaluation {
 };
 
 class MoyenneDesDevoirs final : public ModeEvaluation {
+public:
+    [[nodiscard]] ParametresEvaluation parametres() const override;
   public:
     explicit MoyenneDesDevoirs(int nombreDevoirs);
     [[nodiscard]] std::size_t nombreEpreuves() const override { return nombreDevoirs_; }
@@ -68,5 +84,7 @@ class MoyenneDesDevoirs final : public ModeEvaluation {
     [[nodiscard]] std::string libelle(std::size_t indice) const override;
     std::size_t nombreDevoirs_;
 };
+
+[[nodiscard]] std::unique_ptr<ModeEvaluation> creerModeEvaluation(const ParametresEvaluation& p);
 
 } // namespace uin

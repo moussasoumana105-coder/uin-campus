@@ -1,3 +1,4 @@
+#include "uincampus/persistence.hpp"
 #include "uincampus/administratif.hpp"
 #include "uincampus/enseignant.hpp"
 #include "uincampus/etudiant.hpp"
@@ -53,34 +54,59 @@ void afficherClassement(const uin::Promotion& promo, const uin::Enseignant& resp
               << ")\n";
 }
 } // namespace
-int main()
+uin::DonneesUIN saisirDonnees()
 {
-    const std::string nomPromo = uin::lireTexte("Nom de la promotion : ");
+    uin::Promotion promo{uin::lireTexte("Nom de la promotion : ")};
     std::cout << "\nResponsable pedagogique\n";
-    auto ecResp = saisirEtatCivil();
-    const uin::Enseignant resp{std::move(ecResp), saisirGrade(), uin::lireTexte("Specialite : ")};
+    auto ec = saisirEtatCivil();
+    uin::Enseignant resp{std::move(ec), saisirGrade(), uin::lireTexte("Specialite : ")};
     std::cout << "\nAgent de scolarite\n";
-    const uin::Administratif agent{saisirEtatCivil(), "Scolarite", uin::lireTexte("Fonction : ")};
+    uin::Administratif agent{saisirEtatCivil(), "Scolarite", uin::lireTexte("Fonction : ")};
+    uin::Semestre semestre{uin::lireTexte("Semestre : ")};
     const int nbUE = uin::lireEntier("Nombre d'UE (1 a 30) : ", 1, 30);
-    std::vector<uin::UE> ues;
-    for (int i = 1; i <= nbUE; ++i)
-        ues.push_back(saisirUE(i));
-    uin::Promotion promo{nomPromo};
-    const int nbEtudiants = uin::lireEntier("\nNombre d'etudiants (1 a 100) : ", 1, 100);
-    for (int i = 1; i <= nbEtudiants; ++i) {
-        uin::Identite id{.matricule = uin::Matricule{uin::lireTexte("Matricule : ")},
-                         .nom = uin::lireTexte("Nom : "),
+    for (int i = 1; i <= nbUE; ++i) semestre.ajouterUE(saisirUE(i));
+    int dernier = 0;
+    const int nb = uin::lireEntier("\nNombre d'etudiants (1 a 100) : ", 1, 100);
+    for (int i = 1; i <= nb; ++i) {
+        std::string m;
+        do { m = uin::lireTexte("Matricule (UIN-2026-001) : "); }
+        while (!uin::Matricule::estValide(m));
+        const uin::Matricule mat{m};
+        if (mat.annee() == 2026 && mat.numero() > dernier) dernier = mat.numero();
+        uin::Identite id{.matricule = mat, .nom = uin::lireTexte("Nom : "),
                          .prenom = uin::lireTexte("Prenom : ")};
         uin::Etudiant etu{std::move(id)};
-        for (const auto& ue : ues) {
-            auto uePartagee = std::make_shared<const uin::UE>(ue);
-            const double val =
-                static_cast<double>(uin::lireEntier("Note " + ue.code() + " : ", 0, 20));
-            etu.enregistrerResultat(uePartagee, uin::Note{val});
-            afficherReleve(etu, resp, agent);
-            promo.inscrire(std::move(etu));
+        for (const auto& ue : semestre.ues()) {
+            const int v = uin::lireEntier("Note " + ue->code() + " : ", 0, 20);
+            etu.enregistrerResultat(ue, uin::Note{static_cast<double>(v)});
         }
-        afficherClassement(promo, resp);
-        return 0;
+        promo.inscrire(std::move(etu));
+    }
+    return {std::move(semestre), std::move(promo), std::move(resp), std::move(agent),
+            uin::Matricule::Generateur{2026, dernier}};
+}
+int main(int argc, char* argv[])
+{
+    std::string json, csv;
+    for (int i = 1; i < argc; ++i) {
+        const std::string opt = argv[i];
+        if (opt == "--donnees" && i + 1 < argc) json = argv[++i];
+        else if (opt == "--export-csv" && i + 1 < argc) csv = argv[++i];
+        else {
+            std::cout << "Options : --donnees F.json  --export-csv F.csv\n";
+            return opt == "--aide" ? 0 : 1;
+        }
+    }
+    try {
+        auto d = (!json.empty() && std::filesystem::exists(json))
+                     ? uin::charger(json) : saisirDonnees();
+        for (const uin::Etudiant& e : d.promotion.etudiants())
+            afficherReleve(e, d.responsable, d.agent);
+        afficherClassement(d.promotion, d.responsable);
+        if (!json.empty()) uin::sauvegarder(d, json);
+        if (!csv.empty()) uin::exporterNotesCsv(d.promotion, csv);
+    } catch (const std::exception& e) {
+        std::cerr << "Erreur : " << e.what() << '\n';
+        return 1;
     }
 }

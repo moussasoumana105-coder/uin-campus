@@ -85,3 +85,32 @@ std::string MoyenneDesDevoirs::libelle(std::size_t indice) const
 }
 
 } // namespace uin
+
+namespace uin {
+ParametresEvaluation ExamenSeul::parametres() const
+{ return {.type = TypeEvaluation::ExamenSeul}; }
+
+ParametresEvaluation ControleContinuEtExamen::parametres() const
+{ return {.type = TypeEvaluation::ControleContinuEtExamen,
+          .poidsControleContinu = poidsControleContinu_}; }
+
+ParametresEvaluation MoyenneDesDevoirs::parametres() const
+{ return {.type = TypeEvaluation::MoyenneDesDevoirs,
+          .nombreDevoirs = static_cast<int>(nombreDevoirs_)}; }
+} // namespace uin
+
+namespace uin {
+std::unique_ptr<ModeEvaluation> creerModeEvaluation(const ParametresEvaluation& p)
+{
+    switch (p.type) {
+    case TypeEvaluation::ExamenSeul:
+        return std::make_unique<ExamenSeul>();
+    case TypeEvaluation::ControleContinuEtExamen:
+        return std::make_unique<ControleContinuEtExamen>(p.poidsControleContinu);
+    case TypeEvaluation::MoyenneDesDevoirs:
+        return std::make_unique<MoyenneDesDevoirs>(p.nombreDevoirs);
+    }
+    throw std::invalid_argument("Type d'evaluation inconnu");
+}
+} // namespace uin
+

@@ -16,3 +16,7 @@ compile_commands.json
 # Caches des outils
 .cache/
 .idea/
+*.json
+*.csv
+*.bak
+*.bak2

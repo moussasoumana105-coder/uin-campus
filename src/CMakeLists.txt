@@ -26,3 +26,9 @@ target_include_directories(uincampus_core
 
 target_compile_features(uincampus_core PUBLIC cxx_std_20)
 target_link_libraries(uincampus_core PRIVATE uincampus_options)
+
+include(FetchContent)
+FetchContent_Declare(json URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz SYSTEM)
+FetchContent_MakeAvailable(json)
+target_sources(uincampus_core PRIVATE persistence.cpp)
+target_link_libraries(uincampus_core PRIVATE nlohmann_json::nlohmann_json)
