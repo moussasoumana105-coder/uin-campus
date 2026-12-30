@@ -20,3 +20,4 @@ compile_commands.json
 *.csv
 *.bak
 *.bak2
+compile_commands.json
